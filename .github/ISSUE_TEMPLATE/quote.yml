@@ -1,0 +1,29 @@
+name: Pro or custom report inquiry
+description: Ask about Pro or request an estimate for a specific reconciliation workflow.
+title: "[Inquiry] "
+body:
+  - type: markdown
+    attributes:
+      value: "This request is public. Use fictional column names and amounts only. Keep all files, identities, payment details and contact information private. Opening this issue does not place an order."
+  - type: dropdown
+    id: interest
+    attributes:
+      label: What would you like to discuss?
+      options:
+        - Pro (USD 19, one-time)
+        - Custom workflow (from USD 99)
+        - Unsure which edition fits
+    validations:
+      required: true
+  - type: textarea
+    id: goal
+    attributes:
+      label: What should the report show?
+      placeholder: "Example — I have two CSV files with different headers. I need a workbook listing only missing payments."
+    validations:
+      required: true
+  - type: input
+    id: volume
+    attributes:
+      label: Approximate row count and file types
+      placeholder: "2,000 orders and 3,000 payments in UTF-8 CSV files"
