@@ -2,7 +2,7 @@
 
 Find missing payments, offsetting mistakes and split payments in two spreadsheet exports. Order Match runs in one HTML file on your computer. It has no sign-in, analytics, external scripts or server.
 
-**[Download the free HTML file](https://github.com/hihilll/order-match/releases/latest/download/Order-Match-Free.html)** · [Sample inputs](examples/) · [Ask about Pro or custom reports](https://github.com/hihilll/order-match/issues/new?template=quote.yml)
+**[Try the live demo](https://hihilll.github.io/order-match/)** · **[Download the free HTML file](https://github.com/hihilll/order-match/releases/latest/download/Order-Match-Free.html)** · [Sample inputs](examples/) · [Ask about Pro or custom reports](https://github.com/hihilll/order-match/issues/new?template=quote.yml)
 
 ## Both totals are 424.00. Three IDs still need a look.
 
