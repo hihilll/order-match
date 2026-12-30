@@ -6,6 +6,9 @@
     http-equiv="Content-Security-Policy"
     content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'"
   />
+  <meta name="description" content="Compare order and payment IDs from two spreadsheets offline. Spot missing, split, short and excess payments even when totals match. Try a free example." />
+  <meta name="referrer" content="no-referrer" />
+  <meta http-equiv="x-dns-prefetch-control" content="off" />
   <title>Order Match Free | Offline reconciliation</title>
   <style>
     * {
@@ -394,6 +397,25 @@
         height: 125px;
       }
     }
+    .inquiry {
+      margin-top: 20px;
+      border-left: 3px solid #00705e;
+      background: #e7f3f0;
+      padding: 12px 16px;
+      font-size: 14px;
+      line-height: 1.55;
+    }
+    .inquiry a {
+      color: #00594f;
+      font-weight: 650;
+      text-underline-offset: 3px;
+    }
+    .inquiry small {
+      display: block;
+      font-size: 13px;
+      margin-top: 4px;
+      color: #344e55;
+    }
   </style>
   <main>
     <header>
@@ -472,6 +494,16 @@
         </div>
       </div>
     </section>
+    <aside class="inquiry" aria-label="Excel export and custom reports">
+      <strong>Need an Excel report?</strong>
+      Pro imports multiple CSV files and exports flagged orders to Excel for
+      $19 one-time. Custom reports start at $99.
+      <small>
+        <a href="https://github.com/hihilll/order-match/issues/new?template=quote.yml"
+           rel="noopener noreferrer" target="_blank">Ask on GitHub ↗</a>
+        · Public inquiry only. Use fictional examples. Your spreadsheet rows stay in this tab.
+      </small>
+    </aside>
     <footer>
       Amounts are grouped by ID. Multiple rows are flagged for review. The
       difference is paid minus due. Use one currency, enter refunds as negative
