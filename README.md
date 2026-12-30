@@ -1,5 +1,7 @@
 # Order Match
 
+**[中文版 · 打开离线对账工具](https://hihilll.github.io/order-match/zh.html)** · [中文使用说明](#中文说明)
+
 Find missing payments, offsetting mistakes and split payments in two spreadsheet exports. Order Match runs in one HTML file on your computer. It has no sign-in, analytics, external scripts or server.
 
 **[Try the live demo](https://hihilll.github.io/order-match/)** · **[Download the free HTML file](https://github.com/hihilll/order-match/releases/latest/download/Order-Match-Free.html)** · [Sample inputs](examples/) · [Ask about Pro or custom reports](https://github.com/hihilll/order-match/issues/new?template=quote.yml)
@@ -39,6 +41,14 @@ The free edition includes the complete comparison, search and review workflow. Y
 
 Open `index.html` directly. Run `node test.cjs` with Node.js 18 or newer for the comparison tests. No packages or build step are required. Bug reports should use synthetic data. AI assisted with development, test cases and documentation.
 
+Run `node build-zh.cjs` after editing the English HTML. Verify the Chinese edition with `node build-zh.cjs --check` and `node test-zh.cjs`.
+
 ## 中文说明
 
-下载免费版 HTML 文件，用 Chrome 或 Edge 本地打开。把订单号和应收金额、订单号和实收金额分别粘贴到左右两栏，不含表头。点击 **Match payments** 逐单核对。金额相等的分笔记录也会提示复核。每侧最多一万行，单次限同一币种。专业版支持多文件导入、选列和 Excel 导出。[询价时请仅使用虚构样例](https://github.com/hihilll/order-match/issues/new?template=quote.yml)，不要在公开讨论区上传交易明细。
+[打开中文版](https://hihilll.github.io/order-match/zh.html)，点击「试算总额相等的示例」。两张表都是 424.00，但 WEB-402 少收了 10.00，WEB-403 多收了 10.00。WEB-404 分两次收了 20.00 和 25.00，合计刚好付清。工具保留这条提示，方便回到原表确认是否重复记账。
+
+1. 点击页面右上角「下载离线版」，用 Chrome 或 Edge 打开保存的 HTML。处理敏感数据前，请先检查源码，并使用可信的浏览器环境。
+2. 从 Excel 或 WPS 分别复制订单号和应收金额、订单号和实收金额两列，不带表头。单号按文本匹配，区分大小写，保留前导零。每侧最多 1 万行。
+3. 每次核对同一币种，退款用负数，手续费请预先处理。点击「开始对账」，差额等于实收减应收。取消「只看待复核项」可查全部单号。
+
+免费版按 MIT 许可开源，可直接在本地使用。专业版一次付费 19 美元，支持导入多份 UTF-8 CSV 或 TSV、按表头选列、导出 Excel 工作簿。定制报表 99 美元起。[公开询价](https://github.com/hihilll/order-match/issues/new?template=quote-zh.yml)请仅用虚构示例，不要填写真实交易、个人资料或联系方式。询价不会创建订单。开发、测试与文档均有 AI 参与。

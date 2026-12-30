@@ -1,0 +1,29 @@
+name: 专业版或定制报表询价
+description: 用虚构数据说明想核对的表格或想导出的结果。
+title: "[询价] "
+body:
+  - type: markdown
+    attributes:
+      value: "此处内容公开。请只写虚构示例，不要上传文件或填写真实交易、联系方式、账号及个人信息。提交询价不产生订单或付款义务。"
+  - type: dropdown
+    id: interest
+    attributes:
+      label: 想了解哪项服务？
+      options:
+        - 专业版（一次付费 19 美元）
+        - 定制流程（99 美元起）
+        - 想先确认免费版能否满足需求
+    validations:
+      required: true
+  - type: textarea
+    id: goal
+    attributes:
+      label: 希望看到什么结果？
+      placeholder: 例如，两个店铺的 CSV 表头不同，想把所有少收的订单合并成一张表。
+    validations:
+      required: true
+  - type: input
+    id: volume
+    attributes:
+      label: 文件类型与大致行数
+      placeholder: 两份 UTF-8 CSV，共约 2000 行订单、3000 行收款

@@ -1,0 +1,713 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'"
+  />
+  <meta name="description" content="从 Excel 或 WPS 复制订单号和金额，在浏览器里逐单核对少收、多收、缺单和分笔收款。单个 HTML 文件，免费开源，可离线使用。" />
+  <meta name="referrer" content="no-referrer" />
+  <meta http-equiv="x-dns-prefetch-control" content="off" />
+  <title>Order Match 免费版 | 订单与收款离线对账</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      background: #f4f6f8;
+      color: #152b3c;
+      font:
+        15px/1.6 "Segoe UI",
+        Arial,
+        sans-serif;
+      margin: 0;
+    }
+    main {
+      max-width: 1100px;
+      margin: auto;
+      padding: 24px 26px;
+    }
+    header,
+    .row,
+    nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    header {
+      padding-bottom: 18px;
+      border-bottom: 1px solid #dce3e9;
+    }
+    b {
+      font-size: 19px;
+      letter-spacing: 0.6px;
+    }
+    i {
+      display: inline-grid;
+      place-content: center;
+      background: #00685c;
+      color: white;
+      border-radius: 10px;
+      font: bold 24px sans-serif;
+      width: 36px;
+      height: 36px;
+      vertical-align: middle;
+      margin-right: 9px;
+    }
+    small,
+    p,
+    footer {
+      color: #536779;
+      font-size: 14px;
+    }
+    h1 {
+      font-size: 32px;
+      margin: 24px 0 0;
+      letter-spacing: 1px;
+    }
+    p {
+      margin: 6px 0 18px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+    article,
+    section {
+      background: white;
+      border: 1px solid #dde4ea;
+      border-radius: 14px;
+      padding: 18px;
+    }
+    article {
+      min-width: 0;
+    }
+    label {
+      font-weight: bold;
+      font-size: 16px;
+    }
+    textarea {
+      display: block;
+      width: 100%;
+      resize: vertical;
+      border: 1px solid #ced9df;
+      border-radius: 7px;
+      background: #fbfcfd;
+      padding: 12px;
+      margin-top: 12px;
+      color: #152b3c;
+      white-space: pre;
+      font:
+        14px/1.55 Consolas,
+        monospace;
+    }
+    textarea:focus {
+      outline: 2px solid #008875;
+    }
+    button {
+      border: 1px solid #ccd5dc;
+      border-radius: 8px;
+      background: white;
+      color: #213b4c;
+      cursor: pointer;
+      font: inherit;
+      font-weight: 600;
+      padding: 7px 15px;
+    }
+    button:hover {
+      background: #e9f5f0;
+    }
+    .primary {
+      background: #00695b;
+      color: white;
+      border-color: transparent;
+    }
+    .primary:hover {
+      background: #035348;
+    }
+    nav {
+      margin: 16px 0;
+    }
+    #err {
+      color: #9c360c;
+    }
+    section {
+      padding: 0;
+      overflow: hidden;
+    }
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      background: #163548;
+      color: white;
+      padding: 18px;
+      gap: 12px;
+    }
+    .metrics small {
+      color: #cbdde4;
+    }
+    .metrics strong {
+      display: block;
+      font:
+        600 22px/1.6 Consolas,
+        sans-serif;
+      overflow-wrap: anywhere;
+    }
+    .metrics div:first-child strong {
+      color: #ffca8e;
+    }
+    .tools {
+      padding: 14px 18px;
+    }
+    .scroll {
+      overflow: auto;
+      max-height: 420px;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      text-align: right;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    td,
+    th {
+      padding: 10px 18px;
+      border-top: 1px solid #e1e8ed;
+    }
+    td:first-child,
+    th:first-child,
+    td:nth-child(2),
+    th:nth-child(2) {
+      text-align: left;
+    }
+    th {
+      position: sticky;
+      top: 0;
+      background: #f3f7f8;
+      color: #496071;
+      font-size: 13px;
+    }
+    td:first-child {
+      color: #ac461a;
+    }
+    tr.ok td:first-child,
+    header small {
+      color: #00705e;
+    }
+    footer {
+      margin: 16px 0;
+    }
+    input {
+      accent-color: #00695b;
+    }
+    #tools label {
+      font-size: 14px;
+      font-weight: normal;
+    }
+    #hint {
+      padding: 10px 18px;
+    }
+    [hidden] {
+      display: none !important;
+    }
+    @media (max-width: 680px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+      main {
+        padding: 15px;
+      }
+      .metrics {
+        grid-template-columns: 1fr 1fr;
+      }
+      h1 {
+        font-size: 24px;
+      }
+      textarea {
+        height: 100px;
+      }
+      header small {
+        font-size: 12px;
+      }
+    }
+    body {
+      background: #f2f6f5;
+      color: #122f33;
+    }
+    main {
+      max-width: 1120px;
+      padding-top: 20px;
+    }
+    header {
+      padding-bottom: 14px;
+    }
+    header b {
+      letter-spacing: -0.6px;
+      font-size: 21px;
+    }
+    i {
+      background: #006556;
+      font-size: 28px;
+      line-height: 1;
+    }
+    .tag {
+      font:
+        700 10px/1.5 "Segoe UI",
+        sans-serif;
+      letter-spacing: 1.2px;
+      vertical-align: middle;
+      color: #006052;
+      background: #d7ece5;
+      padding: 4px 7px;
+      border-radius: 4px;
+      margin-left: 4px;
+    }
+    h1 {
+      font-size: clamp(26px, 3.1vw, 38px);
+      letter-spacing: -1.35px;
+      line-height: 1.18;
+      margin-top: 22px;
+    }
+    p {
+      margin-top: 9px;
+    }
+    article {
+      padding: 15px 18px;
+    }
+    textarea {
+      background: #f7faf9;
+      font-size: 14px;
+      padding: 10px 14px;
+      tab-size: 14;
+      line-height: 1.42;
+      margin-top: 8px;
+    }
+    button:disabled {
+      opacity: 0.47;
+      cursor: default;
+    }
+    button:focus-visible,
+    input:focus-visible,
+    textarea:focus-visible,
+    div:focus-visible {
+      outline: 3px solid #be7716;
+      outline-offset: 2px;
+    }
+    .metrics {
+      background: #113c39;
+      padding: 13px 18px;
+    }
+    .metrics strong {
+      font-family: Consolas, monospace;
+      font-size: 23px;
+      line-height: 1.3;
+    }
+    .metrics small {
+      color: #d8ebe6;
+    }
+    .tools,
+    .pager {
+      padding: 10px 18px;
+    }
+    .tools button,
+    .pager button,
+    input[type="search"],
+    select {
+      font:
+        600 13px "Segoe UI",
+        sans-serif;
+      padding: 7px 11px;
+      border: 1px solid #ced9df;
+      border-radius: 7px;
+      background: white;
+    }
+    .tools input[type="search"] {
+      margin-left: auto;
+      max-width: 100%;
+      font-weight: 400;
+    }
+    th,
+    td {
+      padding: 9px 18px;
+    }
+    td:first-child {
+      font-weight: 600;
+      color: #a34115;
+    }
+    .pager {
+      border-top: 1px solid #e1e8ed;
+    }
+    .pager #hint {
+      padding: 0;
+    }
+    .pager button:hover:enabled,
+    .tools button:hover {
+      background: #d7ece5;
+    }
+    footer {
+      font-size: 13px;
+    }
+    #err:empty {
+      display: none;
+    }
+    .import label {
+      display: block;
+      font-weight: 500;
+      font-size: 14px;
+      padding: 4px 0;
+    }
+    .import input {
+      margin: 4px 0 0 10px;
+      max-width: 90%;
+    }
+    .import select {
+      max-width: 65%;
+      margin-left: 8px;
+    }
+    .import button {
+      font-size: 13px;
+    }
+    .import small {
+      display: block;
+      overflow-wrap: anywhere;
+    }
+    @media (max-width: 680px) {
+      .tools input[type="search"] {
+        margin-left: 0;
+      }
+      header small {
+        display: block;
+      }
+      .metrics strong {
+        font-size: 18px;
+      }
+      footer {
+        font-size: 12px;
+      }
+      .tools,
+      .pager {
+        padding: 10px;
+      }
+      textarea {
+        height: 125px;
+      }
+    }
+    .inquiry {
+      margin-top: 20px;
+      border-left: 3px solid #00705e;
+      background: #e7f3f0;
+      padding: 12px 16px;
+      font-size: 14px;
+      line-height: 1.55;
+    }
+    .inquiry a {
+      color: #00594f;
+      font-weight: 650;
+      text-underline-offset: 3px;
+    }
+    .inquiry small {
+      display: block;
+      font-size: 13px;
+      margin-top: 4px;
+      color: #344e55;
+    }
+    h1 { letter-spacing: 0; text-wrap: balance; }
+    header a, footer a { color: #006052; text-underline-offset: 3px; }
+    textarea { tab-size: 10; }
+  </style>
+  <main>
+    <header>
+      <b><i aria-hidden="true">≋</i>Order Match <span class="tag">免费版</span></b
+      ><small>本地处理 · 无需上传　<a href="zh.html" download="Order-Match-ZH.html" id="save">下载离线版</a></small>
+    </header>
+    <h1>总额对得上，哪几单还差钱？</h1>
+    <p>
+      从 Excel 或 WPS 复制两列，第一列是订单号，第二列是金额。跳过表头，每边最多 1 万行。也可以先用示例试算。
+    </p>
+    <div class="grid">
+      <article>
+        <div class="row">
+          <label for="orders">01 订单明细</label><small>订单号、应收金额</small>
+        </div>
+        <textarea
+          id="orders"
+          rows="6"
+          spellcheck="false"
+          autocomplete="off"
+          placeholder="粘贴订单，例如 00128,79.00"
+        ></textarea>
+      </article>
+      <article>
+        <div class="row">
+          <label for="paid">02 收款明细</label><small>订单号、实收金额</small>
+        </div>
+        <textarea
+          id="paid"
+          rows="6"
+          spellcheck="false"
+          autocomplete="off"
+          placeholder="粘贴收款，例如 00128,69.00"
+        ></textarea>
+      </article>
+    </div>
+    <nav>
+      <div class="row">
+        <button id="sample">试算总额相等的示例</button
+        ><button id="reset">清空</button>
+      </div>
+      <button id="run" class="primary">开始对账 →</button>
+    </nav>
+    <p id="err" role="alert"></p>
+    <section id="report" aria-live="polite" hidden>
+      <div class="metrics" id="stats"></div>
+      <div class="row tools" id="tools">
+        <label
+          ><input type="checkbox" id="only" checked /> 只看待复核项</label
+        ><input
+          type="search"
+          id="find"
+          placeholder="搜索订单号"
+          aria-label="搜索订单号"
+        />
+      </div>
+      <div
+        class="scroll"
+        tabindex="0"
+        role="region"
+        aria-label="逐单核对结果"
+      >
+        <table>
+          <thead>
+            <tr id="cols"></tr>
+          </thead>
+          <tbody id="body"></tbody>
+        </table>
+      </div>
+      <div class="row pager">
+        <small id="hint"></small>
+        <div>
+          <button id="prev">上一页</button> <button id="next">下一页</button>
+        </div>
+      </div>
+    </section>
+    <aside class="inquiry" aria-label="Excel 导出与报表定制">
+      <strong>需要导出 Excel？</strong>
+      专业版支持导入多份 CSV，导出全部或待复核明细，一次付费 19 美元。定制报表 99 美元起。
+      <small>
+        <a href="https://github.com/hihilll/order-match/issues/new?template=quote-zh.yml"
+           rel="noopener noreferrer" target="_blank">在 GitHub 询价 ↗</a>
+        · 询价内容公开，请仅填写虚构示例。此处不收款，对账数据不会随链接发送。
+      </small>
+    </aside>
+    <footer>
+      按订单号分别汇总，差额为实收减应收。一个单号有多行时，即使金额相等也会提示复核，请区分分笔收款和重复记录。核对结果不能证明实际到账。<br />
+      每次限同一币种，退款填负数，请先处理手续费。两列之间用制表符或英文逗号分隔，金额最多两位小数。订单号区分大小写，请在原表中保留前导零。<br />
+      <a href="https://github.com/hihilll/order-match">查看开源代码与使用说明</a> · MIT 许可
+    </footer>
+  </main>
+  <script>
+    "use strict";
+    if (location.protocol === "file:") document.getElementById("save").hidden = true;
+    const $ = (id) => document.getElementById(id),
+      headings = [
+        "状态",
+        "订单号",
+        "应收",
+        "实收",
+        "差额",
+        "订单行数",
+        "收款行数",
+      ];
+    function money(n) {
+      return (
+        (n < 0 ? "-" : "") +
+        Math.floor(Math.abs(n) / 100) +
+        "." +
+        String(Math.abs(n) % 100).padStart(2, "0")
+      );
+    }
+    function read(src, name) {
+      const map = new Map();
+      let total = 0,
+        count = 0,
+        abs = 0;
+      for (const [i, line] of src.split(/\r\n?|\n/).entries()) {
+        if (!line.trim()) continue;
+        const fail = (msg) => {
+          throw Error(name + "第 " + (i + 1) + " 行 — " + msg);
+        };
+        if (++count > 10000) fail("超过 1 万行，请分批核对。");
+        const parts = line
+            .split(line.includes("\t") ? "\t" : ",")
+            .map((x) => x.trim()),
+          [key, val] = parts;
+        if (
+          parts.length !== 2 ||
+          !key ||
+          key.length > 128 ||
+          /["\x00-\x1f\uFFFE\uFFFF]/.test(key)
+        )
+          fail(
+            "请粘贴两列。订单号须为 1 到 128 个字符，且不能含英文双引号或控制字符。",
+          );
+        if (/^[+-]?\d+(?:\.\d+)?[Ee][+-]?\d+$/.test(key))
+          fail(
+            "订单号疑似科学计数法，请核实原始编号。",
+          );
+        const m = /^([+-]?)(\d{1,12})(?:\.(\d{1,2}))?$/.exec(val);
+        if (!m)
+          fail(
+            "请去掉表头、千位分隔符和货币符号。金额整数部分最多 12 位，小数最多 2 位，使用英文小数点。",
+          );
+        const cents =
+          (m[1] === "-" ? -1 : 1) *
+          (Number(m[2]) * 100 + Number((m[3] || "").padEnd(2, "0")));
+        if ((abs += Math.abs(cents)) > 499999999999999)
+          fail("金额超限，请分批核对。");
+        const a = map.get(key) || [0, 0];
+        a[0] += cents;
+        a[1]++;
+        map.set(key, a);
+        total += cents;
+      }
+      return { map, total, count };
+    }
+    function compare(a, b) {
+      const rows = [];
+      let pending = 0;
+      for (const id of new Set([...a.map.keys(), ...b.map.keys()])) {
+        const [due, n] = a.map.get(id) || [0, 0],
+          [got, m] = b.map.get(id) || [0, 0];
+        let state = !n
+          ? "缺订单记录"
+          : !m
+            ? "缺收款记录"
+            : got < due
+              ? "少收"
+              : got > due
+                ? "多收"
+                : "相符";
+        if (n > 1 || m > 1)
+          state =
+            state === "相符" ? "多行合计相符" : state + " · 多行";
+        if (state !== "相符") pending++;
+        rows.push([state, id, due, got, got - due, n, m]);
+      }
+      return { rows, pending };
+    }
+    let results = [],
+      page = 0;
+    function cells(tr, values, tag) {
+      for (const v of values) {
+        const el = document.createElement(tag);
+        el.textContent = v;
+        tr.append(el);
+      }
+    }
+    cells($("cols"), headings, "th");
+    function draw() {
+      const query = $("find").value.trim().toLowerCase(),
+        list = results.filter(
+          (r) =>
+            (!$("only").checked || r[0] !== "相符") &&
+            r[1].toLowerCase().includes(query),
+        );
+      const start = page * 100;
+      $("prev").disabled = page === 0;
+      $("next").disabled = start + 100 >= list.length;
+      $("body").replaceChildren();
+      for (const r of list.slice(start, start + 100)) {
+        const tr = document.createElement("tr");
+        if (r[0] === "相符") tr.className = "ok";
+        cells(
+          tr,
+          r.map((v, i) => (i >= 2 && i <= 4 ? money(v) : v)),
+          "td",
+        );
+        $("body").append(tr);
+      }
+      $("hint").textContent = list.length
+        ? "第 " +
+          (start + 1) +
+          "–" +
+          Math.min(start + 100, list.length) +
+          " 项，共 " +
+          list.length + " 项"
+        : query
+          ? "当前筛选下找不到该订单号。"
+          : "全部订单均相符。";
+    }
+    function clearReport() {
+      results = [];
+      page = 0;
+      $("find").value = "";
+      $("report").hidden = true;
+      $("err").textContent = "";
+      $("body").replaceChildren();
+      $("stats").replaceChildren();
+    }
+    function run() {
+      clearReport();
+      try {
+        const a = read($("orders").value, "订单明细"),
+          b = read($("paid").value, "收款明细");
+        if (!a.count || !b.count)
+          throw Error("请先粘贴订单和收款明细。");
+        const { rows, pending } = compare(a, b);
+        results = rows;
+        for (const [label, value] of [
+          ["待复核 / 总单号数", pending + " / " + rows.length],
+          ["应收合计", money(a.total)],
+          ["实收合计", money(b.total)],
+          ["净差额", money(b.total - a.total)],
+        ]) {
+          const div = document.createElement("div");
+          cells(div, [label], "small");
+          cells(div, [value], "strong");
+          $("stats").append(div);
+        }
+        draw();
+        $("report").hidden = false;
+      } catch (e) {
+        $("err").textContent = e.message;
+      }
+    }
+    $("sample").onclick = () => {
+      if (
+        ($("orders").value || $("paid").value) &&
+        !confirm("用示例覆盖两边的输入内容吗？")
+      )
+        return;
+      $("orders").value =
+        "00128\t79.00\nWEB-402\t145.00\nWEB-403\t65.00\nWEB-404\t45.00\nWEB-405\t90.00";
+      $("paid").value =
+        "00128\t79.00\nWEB-402\t135.00\nWEB-403\t75.00\nWEB-404\t20.00\nWEB-404\t25.00\nWEB-405\t90.00";
+      $("only").checked = true;
+      run();
+    };
+    $("orders").oninput = $("paid").oninput = clearReport;
+    $("reset").onclick = () => {
+      $("orders").value = $("paid").value = "";
+      clearReport();
+      $("orders").focus();
+    };
+    $("run").onclick = run;
+    $("only").onchange = $("find").oninput = () => {
+      page = 0;
+      draw();
+    };
+    $("next").onclick = () => {
+      page++;
+      draw();
+    };
+    $("prev").onclick = () => {
+      if (page) page--;
+      draw();
+    };
+  </script>
+</html>
